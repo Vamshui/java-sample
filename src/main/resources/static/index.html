@@ -27,6 +27,11 @@
     nav a:hover { background: var(--navy-2); }
     nav a.active { background: rgba(255,255,255,.24); color: #fff; box-shadow: inset 3px 0 0 #fff; font-weight: 600; }
     nav a.disabled { opacity: .6; cursor: default; }
+    .view[hidden] { display: none; }
+    .soon { text-align: center; padding: 70px 20px; }
+    .soon-ic { font-size: 46px; margin-bottom: 8px; }
+    .soon h2 { margin: 0 0 8px; color: var(--o3); }
+    .soon p { color: var(--muted); max-width: 420px; margin: 0 auto 20px; }
     .side-foot { padding: 16px 20px; border-top: 1px solid rgba(255,255,255,.2); font-size: 12px; color: #ffe3cc; }
 
     /* Main */
@@ -133,15 +138,15 @@
     </div>
     <nav>
       <div class="group">Main</div>
-      <a class="active">&#128202;&nbsp; Dashboard</a>
-      <a class="active" id="navStudents">&#127891;&nbsp; Students</a>
+      <a data-view="dashboard">&#128202;&nbsp; Dashboard</a>
+      <a data-view="students">&#127891;&nbsp; Students</a>
       <div class="group">Academics</div>
-      <a class="disabled">&#128218;&nbsp; Courses</a>
-      <a class="disabled">&#128221;&nbsp; Examinations</a>
-      <a class="disabled">&#128197;&nbsp; Timetable</a>
+      <a data-view="soon" data-title="Courses">&#128218;&nbsp; Courses</a>
+      <a data-view="soon" data-title="Examinations">&#128221;&nbsp; Examinations</a>
+      <a data-view="soon" data-title="Timetable">&#128197;&nbsp; Timetable</a>
       <div class="group">Administration</div>
-      <a class="disabled">&#128176;&nbsp; Fee Management</a>
-      <a class="disabled">&#128101;&nbsp; Faculty</a>
+      <a data-view="soon" data-title="Fee Management">&#128176;&nbsp; Fee Management</a>
+      <a data-view="soon" data-title="Faculty">&#128101;&nbsp; Faculty</a>
     </nav>
     <div class="side-foot">Academic Year 2025 &ndash; 26<br>Registrar&rsquo;s Office</div>
   </aside>
@@ -149,13 +154,14 @@
   <div class="main">
     <header>
       <div>
-        <h1>Student Records</h1>
-        <div class="crumb">Home / Students / All Students</div>
+        <h1 id="pageTitle">Dashboard</h1>
+        <div class="crumb" id="crumb">Home / Dashboard</div>
       </div>
       <div class="user"><div style="text-align:right"><b>Admin Officer</b><small>Registrar&rsquo;s Office</small></div><div class="av">AO</div></div>
     </header>
 
     <div class="content">
+      <div class="view" id="view-dashboard">
       <section class="stats" id="stats"></section>
 
       <section class="grid2">
@@ -168,7 +174,9 @@
           <div class="bd" id="yearList"></div>
         </div>
       </section>
+      </div>
 
+      <div class="view" id="view-students" hidden>
       <section class="card" id="students">
         <div class="hd">
           <h2>All Students</h2>
@@ -192,6 +200,16 @@
         </div>
         <div class="pager"><span id="info"></span><div class="pg" id="pager"></div></div>
       </section>
+      </div>
+
+      <div class="view" id="view-soon" hidden>
+        <section class="card soon">
+          <div class="soon-ic">&#128679;</div>
+          <h2 id="soonTitle">Module</h2>
+          <p>This module is not available yet. It will be added in an upcoming release of the Krishna University portal.</p>
+          <button class="btn" data-go="students">Go to Students</button>
+        </section>
+      </div>
     </div>
   </div>
 </div>
@@ -365,7 +383,25 @@
   }
 
   $('addBtn').onclick = () => openForm(null);
-  $('navStudents').onclick = () => $('students').scrollIntoView({ behavior: 'smooth' });
+
+  // Navigation
+  const TITLES = { dashboard: 'Dashboard', students: 'Student Records' };
+  function show(view, title) {
+    const key = view === 'soon' ? 'soon:' + title : view;
+    document.querySelectorAll('.view').forEach(v => v.hidden = v.id !== 'view-' + view);
+    document.querySelectorAll('nav a[data-view]').forEach(a =>
+      a.classList.toggle('active', (a.dataset.view === 'soon' ? 'soon:' + a.dataset.title : a.dataset.view) === key));
+    const name = view === 'soon' ? title : TITLES[view];
+    $('pageTitle').textContent = name;
+    $('crumb').textContent = view === 'students' ? 'Home / Students / All Students' : 'Home / ' + name;
+    if (view === 'soon') $('soonTitle').textContent = title;
+    location.hash = view === 'soon' ? 'soon-' + encodeURIComponent(title) : view;
+    window.scrollTo({ top: 0 });
+  }
+  document.querySelectorAll('nav a[data-view]').forEach(a => a.onclick = () => show(a.dataset.view, a.dataset.title));
+  document.addEventListener('click', e => { if (e.target.dataset.go) show(e.target.dataset.go); });
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (h.startsWith('soon-')) show('soon', h.slice(5)); else show(TITLES[h] ? h : 'dashboard');
 
   $('form').addEventListener('submit', async e => {
     e.preventDefault();
