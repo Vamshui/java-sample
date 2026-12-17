@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Krishna University | Student Information System</title>
+  <style>
+    :root {
+      --navy: #9a3412; --navy-2: rgba(255,255,255,.16); --accent: #ff8a1f; --blue: #ea6a0c;
+      --o1: #ff9d2e; --o2: #f26a0f; --o3: #d9480f;
+      --bg: #fff8f2; --card: #fff; --line: #f4e4d4; --text: #2b1d12; --muted: #8a7565;
+      --green: #1e8a5a; --amber: #b7791f; --red: #c53b3b; --slate: #5b6676;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); font-size: 14px; }
+    .layout { display: flex; min-height: 100vh; }
+
+    /* Sidebar */
+    aside { width: 250px; background: linear-gradient(180deg, #ff9d2e 0%, #f26a0f 55%, #c2410c 100%); color: #fff2e6; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; flex-shrink: 0; }
+    .brand { padding: 22px 20px; border-bottom: 1px solid rgba(255,255,255,.2); display: flex; gap: 12px; align-items: center; }
+    .crest { width: 44px; height: 44px; border-radius: 12px; background: #fff; color: var(--o2); display: grid; place-items: center; font-weight: 800; font-size: 22px; font-family: Georgia, serif; box-shadow: 0 4px 12px rgba(0,0,0,.18); }
+    .brand b { color: #fff; display: block; font-size: 16px; letter-spacing: .4px; }
+    .brand small { color: #ffe3cc; font-size: 11px; }
+    nav { padding: 14px 10px; flex: 1; }
+    nav .group { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #ffd8b8; padding: 12px 12px 6px; }
+    nav a { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; color: #fff6ee; text-decoration: none; margin-bottom: 2px; cursor: pointer; }
+    nav a:hover { background: var(--navy-2); }
+    nav a.active { background: rgba(255,255,255,.24); color: #fff; box-shadow: inset 3px 0 0 #fff; font-weight: 600; }
+    nav a.disabled { opacity: .6; cursor: default; }
+    .side-foot { padding: 16px 20px; border-top: 1px solid rgba(255,255,255,.2); font-size: 12px; color: #ffe3cc; }
+
+    /* Main */
+    .main { flex: 1; min-width: 0; }
+    header { background: linear-gradient(90deg, #fff 0%, #fff4e8 100%); border-bottom: 3px solid; border-image: linear-gradient(90deg, #ff9d2e, #f26a0f, #d9480f) 1; padding: 14px 28px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 5; }
+    header h1 { font-size: 20px; margin: 0; color: var(--o3); }
+    header .crumb { color: var(--muted); font-size: 12px; margin-top: 2px; }
+    .user { display: flex; align-items: center; gap: 10px; }
+    .user .av { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--o1), var(--o3)); color: #fff; display: grid; place-items: center; font-weight: 600; }
+    .user small { display: block; color: var(--muted); font-size: 11px; }
+    .content { padding: 24px 28px 40px; max-width: 1280px; }
+
+    /* Stats */
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .stat { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; display: flex; gap: 14px; align-items: center; }
+    .stat .ic { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; font-size: 20px; }
+    .stat .v { font-size: 26px; font-weight: 700; line-height: 1.1; }
+    .stat .l { color: var(--muted); font-size: 12px; }
+    .ic.b { background: linear-gradient(135deg, #ffe8d1, #ffd2a6); } .ic.g { background: linear-gradient(135deg, #e3f6ec, #c4ecd7); } .ic.a { background: linear-gradient(135deg, #fff1cc, #ffe08a); } .ic.p { background: linear-gradient(135deg, #ffe1e1, #ffc6b8); }
+    .stat { border-top: 3px solid var(--o1); }
+
+    .grid2 { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 20px; }
+    @media (max-width: 1000px) { .grid2 { grid-template-columns: 1fr; } aside { display: none; } }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+    .card .hd { padding: 16px 20px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .card .hd h2 { margin: 0; font-size: 16px; }
+    .card .bd { padding: 18px 20px; }
+
+    /* Bars */
+    .bar-row { display: grid; grid-template-columns: 130px 1fr 34px; gap: 10px; align-items: center; margin-bottom: 12px; font-size: 13px; }
+    .bar { background: #fdeede; height: 10px; border-radius: 6px; overflow: hidden; }
+    .bar i { display: block; height: 100%; background: linear-gradient(90deg, #ffb347, #f26a0f); border-radius: 6px; }
+    .yr-row { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px dashed var(--line); }
+    .yr-row:last-child { border: 0; }
+
+    /* Toolbar */
+    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    input, select { font: inherit; padding: 9px 12px; border: 1px solid #ecd5bf; border-radius: 8px; background: #fff; color: var(--text); }
+    input:focus, select:focus { outline: 2px solid #ffd4aa; border-color: var(--o2); }
+    .search { width: 260px; }
+    .btn { font: inherit; padding: 9px 16px; border: 1px solid transparent; border-radius: 8px; cursor: pointer; background: linear-gradient(135deg, var(--o1), var(--o2)); color: #fff; font-weight: 600; box-shadow: 0 2px 6px rgba(242,106,15,.3); }
+    .btn:hover { filter: brightness(1.06); }
+    .btn.ghost { background: #fff; color: var(--text); border-color: #ecd5bf; font-weight: 500; box-shadow: none; }
+    .btn.ghost:hover { background: #fff3e6; }
+    .btn.danger { background: var(--red); box-shadow: none; }
+    .btn.sm { padding: 5px 10px; font-size: 12px; }
+
+    /* Table */
+    .tbl-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .6px; color: var(--o3); padding: 12px 16px; background: linear-gradient(180deg, #fff7ee, #ffeddb); border-bottom: 1px solid var(--line); cursor: pointer; user-select: none; white-space: nowrap; }
+    th:hover { color: var(--text); }
+    td { padding: 12px 16px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+    tr:hover td { background: #fffaf4; }
+    .stu { display: flex; align-items: center; gap: 12px; }
+    .stu .av { width: 38px; height: 38px; border-radius: 50%; color: #fff; display: grid; place-items: center; font-weight: 600; font-size: 13px; flex-shrink: 0; }
+    .stu b { display: block; }
+    .stu small { color: var(--muted); }
+    .roll { font-family: Consolas, monospace; font-size: 13px; }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .badge.Active { background: #e1f4ea; color: var(--green); }
+    .badge.Graduated { background: #e5eefb; color: #2457a6; }
+    .badge.On\ Leave { background: #fbf0dc; color: var(--amber); }
+    .badge.Suspended { background: #fbe6e6; color: var(--red); }
+    .cgpa { font-weight: 700; }
+    .acts { display: flex; gap: 6px; justify-content: flex-end; }
+    .empty { text-align: center; color: var(--muted); padding: 40px; }
+    .pager { display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; color: var(--muted); font-size: 13px; flex-wrap: wrap; gap: 10px; }
+    .pager .pg { display: flex; gap: 6px; }
+    .pager button { min-width: 34px; }
+    .pager button.cur { background: linear-gradient(135deg, var(--o1), var(--o3)); color: #fff; border-color: var(--o2); }
+
+    /* Modal */
+    .overlay { position: fixed; inset: 0; background: rgba(15, 25, 40, .55); display: none; align-items: center; justify-content: center; z-index: 20; padding: 16px; }
+    .overlay.show { display: flex; }
+    .modal { background: #fff; border-radius: 14px; width: 100%; max-width: 640px; max-height: 92vh; overflow: auto; box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+    .modal.small { max-width: 420px; }
+    .modal .mh { padding: 18px 24px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; background: linear-gradient(90deg, #fff, #fff1e2); border-radius: 14px 14px 0 0; }
+    .modal .mh h3 { margin: 0; font-size: 18px; color: var(--o3); }
+    .x { background: none; border: 0; font-size: 22px; cursor: pointer; color: var(--muted); }
+    .modal .mb { padding: 20px 24px; }
+    .modal .mf { padding: 14px 24px; border-top: 1px solid var(--line); display: flex; justify-content: flex-end; gap: 10px; background: #fffaf5; border-radius: 0 0 14px 14px; }
+    .fgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .fgrid .full { grid-column: 1 / -1; }
+    @media (max-width: 560px) { .fgrid { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 12px; font-weight: 600; color: #3b475a; margin-bottom: 5px; }
+    label em { color: var(--red); font-style: normal; }
+    .fgrid input, .fgrid select { width: 100%; }
+    .err { background: #fbe6e6; color: var(--red); padding: 10px 12px; border-radius: 8px; margin-bottom: 14px; display: none; }
+    .err.show { display: block; }
+
+    /* Toast */
+    #toasts { position: fixed; right: 20px; top: 20px; z-index: 50; display: flex; flex-direction: column; gap: 10px; }
+    .toast { background: #7c2d12; color: #fff; padding: 12px 18px; border-radius: 10px; box-shadow: 0 6px 20px rgba(0,0,0,.25); border-left: 4px solid #ffb347; }
+    .toast.bad { border-left-color: var(--red); }
+  </style>
+</head>
+<body>
+<div class="layout">
+  <aside>
+    <div class="brand">
+      <div class="crest">K</div>
+      <div><b>Krishna University</b><small>Student Information System</small></div>
+    </div>
+    <nav>
+      <div class="group">Main</div>
+      <a class="active">&#128202;&nbsp; Dashboard</a>
+      <a class="active" id="navStudents">&#127891;&nbsp; Students</a>
+      <div class="group">Academics</div>
+      <a class="disabled">&#128218;&nbsp; Courses</a>
+      <a class="disabled">&#128221;&nbsp; Examinations</a>
+      <a class="disabled">&#128197;&nbsp; Timetable</a>
+      <div class="group">Administration</div>
+      <a class="disabled">&#128176;&nbsp; Fee Management</a>
+      <a class="disabled">&#128101;&nbsp; Faculty</a>
+    </nav>
+    <div class="side-foot">Academic Year 2025 &ndash; 26<br>Registrar&rsquo;s Office</div>
+  </aside>
+
+  <div class="main">
+    <header>
+      <div>
+        <h1>Student Records</h1>
+        <div class="crumb">Home / Students / All Students</div>
+      </div>
+      <div class="user"><div style="text-align:right"><b>Admin Officer</b><small>Registrar&rsquo;s Office</small></div><div class="av">AO</div></div>
+    </header>
+
+    <div class="content">
+      <section class="stats" id="stats"></section>
+
+      <section class="grid2">
+        <div class="card">
+          <div class="hd"><h2>Enrolment by Department</h2></div>
+          <div class="bd" id="deptBars"></div>
+        </div>
+        <div class="card">
+          <div class="hd"><h2>Enrolment by Year</h2></div>
+          <div class="bd" id="yearList"></div>
+        </div>
+      </section>
+
+      <section class="card" id="students">
+        <div class="hd">
+          <h2>All Students</h2>
+          <div class="toolbar">
+            <input class="search" id="search" placeholder="Search name, roll no, email...">
+            <select id="fDept"><option value="">All Departments</option></select>
+            <select id="fYear"><option value="">All Years</option><option value="1">1st Year</option><option value="2">2nd Year</option><option value="3">3rd Year</option><option value="4">4th Year</option></select>
+            <select id="fStatus"><option value="">All Status</option><option>Active</option><option>On Leave</option><option>Graduated</option><option>Suspended</option></select>
+            <button class="btn ghost" id="export">Export CSV</button>
+            <button class="btn" id="addBtn">+ Add Student</button>
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr>
+              <th data-sort="name">Student</th><th data-sort="rollNo">Roll No</th><th data-sort="department">Department</th>
+              <th data-sort="year">Year</th><th data-sort="cgpa">CGPA</th><th data-sort="status">Status</th><th></th>
+            </tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <div class="pager"><span id="info"></span><div class="pg" id="pager"></div></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- Add / Edit -->
+<div class="overlay" id="formModal">
+  <form class="modal" id="form" novalidate>
+    <div class="mh"><h3 id="formTitle">Add Student</h3><button type="button" class="x" data-close>&times;</button></div>
+    <div class="mb">
+      <div class="err" id="formErr"></div>
+      <div class="fgrid">
+        <div class="full"><label>Full Name <em>*</em></label><input id="name" required></div>
+        <div><label>Roll Number <em>*</em></label><input id="rollNo" placeholder="e.g. CSE2025001" required></div>
+        <div><label>Department <em>*</em></label>
+          <select id="department">
+            <option>Computer Science</option><option>Electronics</option><option>Electrical</option><option>Mechanical</option><option>Civil</option>
+          </select></div>
+        <div><label>Year <em>*</em></label>
+          <select id="year"><option value="1">1st Year</option><option value="2">2nd Year</option><option value="3">3rd Year</option><option value="4">4th Year</option></select></div>
+        <div><label>CGPA (0 &ndash; 10)</label><input id="cgpa" type="number" min="0" max="10" step="0.01" value="0"></div>
+        <div><label>Email</label><input id="email" type="email" placeholder="name@krishna.edu"></div>
+        <div><label>Phone</label><input id="phone" placeholder="9876543210"></div>
+        <div><label>Status</label>
+          <select id="status"><option>Active</option><option>On Leave</option><option>Graduated</option><option>Suspended</option></select></div>
+      </div>
+    </div>
+    <div class="mf">
+      <button type="button" class="btn ghost" data-close>Cancel</button>
+      <button type="submit" class="btn" id="saveBtn">Save Student</button>
+    </div>
+  </form>
+</div>
+
+<!-- Delete confirm -->
+<div class="overlay" id="delModal">
+  <div class="modal small">
+    <div class="mh"><h3>Delete Student</h3><button type="button" class="x" data-close>&times;</button></div>
+    <div class="mb" id="delText"></div>
+    <div class="mf">
+      <button class="btn ghost" data-close>Cancel</button>
+      <button class="btn danger" id="delConfirm">Delete</button>
+    </div>
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const PAGE_SIZE = 8;
+  const COLORS = ['#f26a0f', '#d9480f', '#ff9d2e', '#c2410c', '#e8590c', '#f08c00', '#b9500f'];
+  const state = { all: [], sort: 'name', dir: 1, page: 1, delId: null };
+
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const initials = n => n.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
+  const ordinal = y => ['1st', '2nd', '3rd', '4th'][y - 1] + ' Year';
+
+  async function api(path, options = {}) {
+    const res = await fetch('/api' + path, { headers: { 'Content-Type': 'application/json' }, ...options });
+    if (res.status === 204) return null;
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Request failed');
+    return data;
+  }
+
+  function toast(msg, bad) {
+    const t = document.createElement('div');
+    t.className = 'toast' + (bad ? ' bad' : '');
+    t.textContent = msg;
+    $('toasts').appendChild(t);
+    setTimeout(() => t.remove(), 3200);
+  }
+
+  async function load() {
+    try { state.all = await api('/students'); }
+    catch (e) { toast(e.message, true); }
+    fillDeptFilter();
+    renderStats();
+    renderTable();
+  }
+
+  function fillDeptFilter() {
+    const cur = $('fDept').value;
+    const depts = [...new Set(state.all.map(s => s.department))].sort();
+    $('fDept').innerHTML = '<option value="">All Departments</option>' + depts.map(d => `<option>${esc(d)}</option>`).join('');
+    $('fDept').value = cur;
+  }
+
+  function renderStats() {
+    const a = state.all;
+    const active = a.filter(s => s.status === 'Active').length;
+    const depts = new Set(a.map(s => s.department)).size;
+    const avg = a.length ? (a.reduce((t, s) => t + s.cgpa, 0) / a.length).toFixed(2) : '0.00';
+    $('stats').innerHTML = [
+      ['b', '&#127891;', a.length, 'Total Students'],
+      ['g', '&#9989;', active, 'Active Students'],
+      ['a', '&#127963;', depts, 'Departments'],
+      ['p', '&#11088;', avg, 'Average CGPA']
+    ].map(([c, i, v, l]) => `<div class="stat"><div class="ic ${c}">${i}</div><div><div class="v">${v}</div><div class="l">${l}</div></div></div>`).join('');
+
+    const byDept = {};
+    a.forEach(s => byDept[s.department] = (byDept[s.department] || 0) + 1);
+    const max = Math.max(1, ...Object.values(byDept));
+    $('deptBars').innerHTML = Object.entries(byDept).sort((x, y) => y[1] - x[1]).map(([d, n]) =>
+      `<div class="bar-row"><span>${esc(d)}</span><div class="bar"><i style="width:${n / max * 100}%"></i></div><b>${n}</b></div>`).join('') || '<div class="empty">No data</div>';
+
+    $('yearList').innerHTML = [1, 2, 3, 4].map(y =>
+      `<div class="yr-row"><span>${ordinal(y)}</span><b>${a.filter(s => s.year === y).length}</b></div>`).join('');
+  }
+
+  function filtered() {
+    const q = $('search').value.trim().toLowerCase();
+    const d = $('fDept').value, y = $('fYear').value, st = $('fStatus').value;
+    const list = state.all.filter(s =>
+      (!q || [s.name, s.rollNo, s.email].join(' ').toLowerCase().includes(q)) &&
+      (!d || s.department === d) && (!y || String(s.year) === y) && (!st || s.status === st));
+    const k = state.sort;
+    list.sort((a, b) => (typeof a[k] === 'number' ? a[k] - b[k] : String(a[k]).localeCompare(String(b[k]))) * state.dir);
+    return list;
+  }
+
+  function renderTable() {
+    const list = filtered();
+    const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+    if (state.page > pages) state.page = pages;
+    const start = (state.page - 1) * PAGE_SIZE;
+    const slice = list.slice(start, start + PAGE_SIZE);
+
+    $('rows').innerHTML = slice.map(s => `
+      <tr>
+        <td><div class="stu"><div class="av" style="background:${COLORS[s.id % COLORS.length]}">${esc(initials(s.name))}</div>
+          <div><b>${esc(s.name)}</b><small>${esc(s.email) || '&mdash;'}</small></div></div></td>
+        <td class="roll">${esc(s.rollNo)}</td>
+        <td>${esc(s.department)}</td>
+        <td>${ordinal(s.year)}</td>
+        <td class="cgpa">${s.cgpa.toFixed(2)}</td>
+        <td><span class="badge ${esc(s.status)}">${esc(s.status)}</span></td>
+        <td><div class="acts">
+          <button class="btn ghost sm" data-edit="${s.id}">Edit</button>
+          <button class="btn ghost sm" style="color:var(--red)" data-del="${s.id}">Delete</button>
+        </div></td>
+      </tr>`).join('') || '<tr><td colspan="7" class="empty">No students match your filters.</td></tr>';
+
+    $('info').textContent = list.length
+      ? `Showing ${start + 1}\u2013${start + slice.length} of ${list.length} students` : '0 students';
+    let btns = `<button class="btn ghost sm" data-page="${state.page - 1}" ${state.page === 1 ? 'disabled' : ''}>&lsaquo;</button>`;
+    for (let p = 1; p <= pages; p++) btns += `<button class="btn ghost sm ${p === state.page ? 'cur' : ''}" data-page="${p}">${p}</button>`;
+    btns += `<button class="btn ghost sm" data-page="${state.page + 1}" ${state.page === pages ? 'disabled' : ''}>&rsaquo;</button>`;
+    $('pager').innerHTML = btns;
+  }
+
+  // Modals
+  const open = id => $(id).classList.add('show');
+  const closeAll = () => document.querySelectorAll('.overlay').forEach(o => o.classList.remove('show'));
+  document.addEventListener('click', e => {
+    if (e.target.matches('[data-close]') || e.target.classList.contains('overlay')) closeAll();
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAll(); });
+
+  let editingId = null;
+  function openForm(s) {
+    editingId = s ? s.id : null;
+    $('formTitle').textContent = s ? 'Edit Student' : 'Add Student';
+    $('formErr').classList.remove('show');
+    $('form').reset();
+    if (s) {
+      ['name', 'rollNo', 'department', 'year', 'cgpa', 'email', 'phone', 'status'].forEach(k => $(k).value = s[k]);
+    }
+    open('formModal');
+    $('name').focus();
+  }
+
+  $('addBtn').onclick = () => openForm(null);
+  $('navStudents').onclick = () => $('students').scrollIntoView({ behavior: 'smooth' });
+
+  $('form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const err = $('formErr');
+    err.classList.remove('show');
+    if (!$('name').value.trim() || !$('rollNo').value.trim()) {
+      err.textContent = 'Name and Roll Number are required.'; err.classList.add('show'); return;
+    }
+    const body = JSON.stringify({
+      name: $('name').value, rollNo: $('rollNo').value, department: $('department').value,
+      year: Number($('year').value), cgpa: Number($('cgpa').value || 0),
+      email: $('email').value, phone: $('phone').value, status: $('status').value
+    });
+    $('saveBtn').disabled = true;
+    try {
+      await api(editingId ? '/students/' + editingId : '/students', { method: editingId ? 'PUT' : 'POST', body });
+      closeAll();
+      toast(editingId ? 'Student updated successfully' : 'Student added successfully');
+      await load();
+    } catch (ex) { err.textContent = ex.message; err.classList.add('show'); }
+    $('saveBtn').disabled = false;
+  });
+
+  $('rows').addEventListener('click', e => {
+    const edit = e.target.dataset.edit, del = e.target.dataset.del;
+    if (edit) openForm(state.all.find(s => s.id == edit));
+    if (del) {
+      const s = state.all.find(x => x.id == del);
+      state.delId = s.id;
+      $('delText').innerHTML = `Are you sure you want to remove <b>${esc(s.name)}</b> (${esc(s.rollNo)}) from the student records? This cannot be undone.`;
+      open('delModal');
+    }
+  });
+
+  $('delConfirm').onclick = async () => {
+    try { await api('/students/' + state.delId, { method: 'DELETE' }); toast('Student record deleted'); }
+    catch (ex) { toast(ex.message, true); }
+    closeAll(); await load();
+  };
+
+  // Filters, sorting, paging
+  ['search', 'fDept', 'fYear', 'fStatus'].forEach(id => $(id).addEventListener('input', () => { state.page = 1; renderTable(); }));
+  document.querySelectorAll('th[data-sort]').forEach(th => th.onclick = () => {
+    const k = th.dataset.sort;
+    state.dir = state.sort === k ? -state.dir : 1; state.sort = k; renderTable();
+  });
+  $('pager').addEventListener('click', e => {
+    const p = Number(e.target.dataset.page);
+    if (p) { state.page = p; renderTable(); }
+  });
+
+  $('export').onclick = () => {
+    const rows = [['Name', 'Roll No', 'Department', 'Year', 'CGPA', 'Email', 'Phone', 'Status'],
+      ...filtered().map(s => [s.name, s.rollNo, s.department, s.year, s.cgpa, s.email, s.phone, s.status])];
+    const csv = rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+    a.download = 'students.csv'; a.click();
+  };
+
+  load();
+</script>
+</body>
+</html>
